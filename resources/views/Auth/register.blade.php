@@ -46,13 +46,14 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700">Role</label>
-                <select name="role" required
+                <select name="role_id" required
                     class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500">
                     <option value="">-- Pilih Role --</option>
-                    <option value="admin">Admin</option>
-                    <option value="mahasiswa">Mahasiswa</option>
-                    <option value="pimpinan">Pimpinan</option>
-                    <option value="staf">Staf</option>
+                    @foreach ($roles as $role)
+                        <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
+                            {{ ucfirst($role->name) }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
 

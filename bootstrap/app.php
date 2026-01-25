@@ -23,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // custom
             'admin'     => EnsureAdmin::class,
             'mahasiswa' => EnsureMahasiswa::class,
-            'role'      => RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

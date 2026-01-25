@@ -13,7 +13,7 @@ class CreateParticipantScholarship extends CreateRecord
 
     protected function authorizeAccess(): void
     {
-        $participant = auth::user()->participant;
+        $participant = Auth::user()->participant;
 
         if (! $participant || ! $participant->isComplete()) {
             abort(403, 'Lengkapi data diri mahasiswa terlebih dahulu.');

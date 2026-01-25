@@ -13,11 +13,10 @@ return new class extends Migration
     {
         Schema::create('factor_types', function (Blueprint $table) {
             $table->id();
-            $table->string('name');   // CF / SF
-            $table->decimal('weight', 4, 2);
+            $table->string('name'); // CF (Core Factor) / SF (Secondary Factor)
+            $table->decimal('weight', 5, 2); // Bobot dalam persen (60.00 untuk CF, 40.00 untuk SF)
             $table->timestamps();
         });
-
     }
 
     /**

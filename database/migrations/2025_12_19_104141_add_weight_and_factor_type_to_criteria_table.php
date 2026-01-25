@@ -19,7 +19,6 @@ return new class extends Migration
             $table->foreignId('factor_type_id')
                 ->constrained('factor_types')
                 ->cascadeOnDelete();
-
         });
     }
 

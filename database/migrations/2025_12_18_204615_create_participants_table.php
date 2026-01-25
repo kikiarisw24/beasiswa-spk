@@ -18,7 +18,11 @@ return new class extends Migration
             $table->string('nama_lengkap');
             $table->string('prodi');
             $table->year('angkatan');
-            $table->decimal('ipk', 3, 2);
+            $table->decimal('ipk', 3, 2); // max 4.00
+            $table->integer('penghasilan_orangtua')->nullable();
+            $table->unsignedTinyInteger('jumlah_tanggungan')->nullable();
+            $table->string('prestasi', 20)
+                ->after('jumlah_tanggungan');
             $table->timestamps();
         });
     }

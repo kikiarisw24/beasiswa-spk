@@ -8,4 +8,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateScholarship extends CreateRecord
 {
     protected static string $resource = ScholarshipResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }

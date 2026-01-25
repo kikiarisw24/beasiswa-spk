@@ -9,7 +9,11 @@ class EnsureAdmin
 {
     public function handle($request, Closure $next)
     {
-        if (!Auth::check() || Auth::user()->role->name !== 'admin') {
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+
+        if (!Auth::user()->isRole('admin')) {
             abort(403);
         }
 

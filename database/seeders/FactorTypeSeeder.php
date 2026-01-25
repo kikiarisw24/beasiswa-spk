@@ -7,11 +7,27 @@ use App\Models\FactorType;
 
 class FactorTypeSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     */
     public function run(): void
     {
-        FactorType::insert([
-            ['name' => 'CF', 'weight' => 0.60],
-            ['name' => 'SF', 'weight' => 0.40],
-        ]);
+        $factorTypes = [
+            [
+                'name' => 'CF', // Core Factor
+                'weight' => 60.00,
+            ],
+            [
+                'name' => 'SF', // Secondary Factor
+                'weight' => 40.00,
+            ],
+        ];
+
+        foreach ($factorTypes as $type) {
+            FactorType::firstOrCreate(
+                ['name' => $type['name']],
+                ['weight' => $type['weight']]
+            );
+        }
     }
 }

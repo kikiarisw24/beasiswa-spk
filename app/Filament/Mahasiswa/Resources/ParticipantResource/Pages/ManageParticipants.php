@@ -29,4 +29,9 @@ class ManageParticipants extends ManageRecords
         $data['user_id'] = Auth::id();
         return $data;
     }
+
+    public static function canEdit($record): bool
+    {
+        return $record->user_id === Auth::id();
+    }
 }

@@ -13,12 +13,7 @@ class User extends Authenticatable implements FilamentUser
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'role_id',
-    ];
+    protected $fillable = ['name', 'email', 'password', 'role_id'];
 
     protected $hidden = [
         'password',
@@ -38,19 +33,28 @@ class User extends Authenticatable implements FilamentUser
         return $this->belongsTo(Role::class);
     }
 
+    public function isRole(string $role): bool
+    {
+        $this->loadMissing('role');
+
+        return $this->role?->name === $role;
+    }
+
     /**
      * SATU-SATUNYA GERBANG AKSES FILAMENT
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        $this->loadMissing('role');
-
         return match ($panel->getId()) {
-            'admin' => $this->role?->name === 'admin',
-            'mahasiswa' => $this->role?->name === 'mahasiswa',
-            default => false,
+            'admin'     => $this->isRole('admin'),
+            'mahasiswa' => $this->isRole('mahasiswa'),
+            'staf'      => $this->isRole('staf'),
+            'pimpinan'  => $this->isRole('pimpinan'),
+            default     => false,
         };
     }
+
+
 
     // Helper optional
     public function isAdmin(): bool
@@ -61,6 +65,11 @@ class User extends Authenticatable implements FilamentUser
     public function isMahasiswa(): bool
     {
         return $this->role?->name === 'mahasiswa';
+    }
+
+    public function isStaf(): bool
+    {
+        return $this->role?->name === 'staf';
     }
 
     public function participant()

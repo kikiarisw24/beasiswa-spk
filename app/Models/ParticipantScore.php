@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ParticipantScore extends Model
 {
@@ -13,13 +12,13 @@ class ParticipantScore extends Model
         'value',
     ];
 
-    public function participant(): BelongsTo
+    public function participant()
     {
         return $this->belongsTo(Participant::class);
     }
 
-    public function criteria(): BelongsTo
+    public function criteria()
     {
-        return $this->belongsTo(\App\Models\Criteria::class);
+        return $this->belongsTo(Criteria::class);
     }
 }
