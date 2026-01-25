@@ -1,176 +1,112 @@
 <x-filament-panels::page>
     @php
-        $data = $this->getViewData();
-        $summary = $data['summary'];
-        $topPerformers = $data['topPerformers'];
-        $criteriaAnalysis = $data['criteriaAnalysis'];
-        $prodiAnalysis = $data['prodiAnalysis'];
+        $summary = $summary ?? [];
+        $topPerformers = $topPerformers ?? [];
+        $finalResults = $finalResults ?? [];
+        $criteriaAnalysis = $criteriaAnalysis ?? [];
+        $prodiAnalysis = $prodiAnalysis ?? [];
     @endphp
 
-    {{-- Summary Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Total Pendaftar</h3>
-            <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $summary['total_pendaftar'] }}</p>
-            <div class="mt-3 space-y-1 text-xs">
-                <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Pending:</span>
-                    <span class="font-semibold text-warning-600">{{ $summary['pending'] }}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Verified:</span>
-                    <span class="font-semibold text-success-600">{{ $summary['verified'] }}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Rejected:</span>
-                    <span class="font-semibold text-danger-600">{{ $summary['rejected'] }}</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Sudah Dihitung</h3>
-            <p class="text-3xl font-bold text-purple-600 dark:text-purple-400">{{ $summary['calculated'] }}</p>
-            <p class="mt-3 text-xs text-gray-600 dark:text-gray-400">
-                Dari {{ $summary['verified'] }} peserta verified
+    {{-- ================= SUMMARY CARDS ================= --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <x-filament::card>
+            <p class="text-sm text-gray-500">Total Pendaftar</p>
+            <p class="text-3xl font-bold">{{ $summary['total_pendaftar'] }}</p>
+            <p class="text-xs text-gray-400">
+                {{ $summary['pending'] }} Pending · {{ $summary['verified'] }} Verified
             </p>
-        </div>
+        </x-filament::card>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Rata-rata IPK</h3>
-            <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">
-                {{ number_format($summary['avg_ipk'] ?? 0, 2) }}</p>
-            <p class="mt-3 text-xs text-gray-600 dark:text-gray-400">
-                Peserta terverifikasi
+        <x-filament::card>
+            <p class="text-sm text-gray-500">Sudah Dihitung</p>
+            <p class="text-3xl font-bold">{{ $summary['calculated'] }}</p>
+            <p class="text-xs text-gray-400">
+                Dari {{ $summary['verified'] }} peserta terverifikasi
             </p>
-        </div>
+        </x-filament::card>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Avg Final Score</h3>
-            <p class="text-3xl font-bold text-success-600 dark:text-success-400">
-                {{ number_format($summary['avg_final_score'] ?? 0, 2) }}</p>
-            <p class="mt-3 text-xs text-gray-600 dark:text-gray-400">
-                Hasil perhitungan
+        <x-filament::card>
+            <p class="text-sm text-gray-500">Rata-rata IPK</p>
+            <p class="text-3xl font-bold">
+                {{ number_format($summary['avg_ipk'] ?? 0, 2) }}
             </p>
-        </div>
+        </x-filament::card>
+
+        <x-filament::card>
+            <p class="text-sm text-gray-500">Avg Final Score</p>
+            <p class="text-3xl font-bold">
+                {{ number_format($summary['avg_final_score'] ?? 0, 2) }}
+            </p>
+        </x-filament::card>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {{-- Top 10 Performers --}}
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Top 10 Peserta</h2>
+    {{-- ================= TOP 5 ================= --}}
+    <x-filament::card class="mb-6">
+        <h2 class="text-lg font-bold mb-4">🏆 Top 5 Peserta Terbaik</h2>
+        @foreach ($topPerformers as $i => $p)
+            <div class="flex justify-between border-b py-2">
+                <div>
+                    <p class="font-semibold">{{ $p['participant']['nama_lengkap'] }}</p>
+                    <p class="text-xs text-gray-500">
+                        {{ $p['participant']['nim'] }} · {{ $p['participant']['prodi'] }}
+                    </p>
+                </div>
+                <span class="font-bold">
+                    {{ number_format($p['final_score'], 2) }}
+                </span>
             </div>
-            <div class="p-6">
-                <div class="space-y-3">
-                    @forelse($topPerformers as $index => $performer)
-                        <div
-                            class="flex items-center gap-3 p-3 rounded-lg {{ $index < 3 ? 'bg-warning-50 dark:bg-warning-900/10' : 'bg-gray-50 dark:bg-gray-700/50' }}">
-                            <div class="flex-shrink-0">
+        @endforeach
+    </x-filament::card>
+
+    {{-- ================= TABEL REKAP (INTI) ================= --}}
+    <x-filament::card class="mb-6">
+        <h2 class="text-lg font-bold mb-4">Rekap Hasil Seleksi Beasiswa</h2>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-100 dark:bg-gray-700">
+                    <tr>
+                        <th class="p-2">No</th>
+                        <th class="p-2 text-left">NIM</th>
+                        <th class="p-2 text-left">Nama</th>
+                        <th class="p-2 text-left">Prodi</th>
+                        <th class="p-2 text-center">IPK</th>
+                        <th class="p-2 text-center">Skor</th>
+                        <th class="p-2 text-center">Rank</th>
+                        <th class="p-2 text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($finalResults as $i => $row)
+                        <tr class="border-b">
+                            <td class="p-2 text-center">{{ $i + 1 }}</td>
+                            <td class="p-2">{{ $row['nim'] }}</td>
+                            <td class="p-2 font-semibold">{{ $row['nama'] }}</td>
+                            <td class="p-2">{{ $row['prodi'] }}</td>
+                            <td class="p-2 text-center">{{ number_format($row['ipk'], 2) }}</td>
+                            <td class="p-2 text-center">{{ number_format($row['final_score'], 2) }}</td>
+                            <td class="p-2 text-center">{{ $row['rank'] }}</td>
+                            <td class="p-2 text-center">
                                 <span
-                                    class="inline-flex items-center justify-center w-8 h-8 rounded-full {{ $index < 3 ? 'bg-warning-500 text-white' : 'bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300' }} font-bold text-sm">
-                                    {{ $index + 1 }}
+                                    class="px-2 py-1 rounded-full text-xs font-bold
+                            {{ $row['status'] == 'Direkomendasikan' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                    {{ $row['status'] }}
                                 </span>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                                    {{ $performer['participant']['nama_lengkap'] }}
-                                </p>
-                                <p class="text-xs text-gray-600 dark:text-gray-400">
-                                    {{ $performer['participant']['nim'] }} • {{ $performer['participant']['prodi'] }}
-                                </p>
-                            </div>
-                            <div class="flex-shrink-0">
-                                <span
-                                    class="px-2 py-1 text-xs font-bold rounded bg-success-100 text-success-800 dark:bg-success-900/20 dark:text-success-400">
-                                    {{ number_format($performer['final_score'], 2) }}
-                                </span>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-center text-gray-500 dark:text-gray-400 py-4">Belum ada data</p>
-                    @endforelse
-                </div>
-            </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
+    </x-filament::card>
 
-        {{-- Criteria Analysis --}}
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Analisis Kriteria</h2>
-            </div>
-            <div class="p-6">
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center p-3 bg-blue-50 dark:bg-blue-900/10 rounded-lg">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Rata-rata IPK</span>
-                        <span
-                            class="text-lg font-bold text-blue-600 dark:text-blue-400">{{ number_format($criteriaAnalysis['avg_ipk'] ?? 0, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-success-50 dark:bg-success-900/10 rounded-lg">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">IPK Tertinggi</span>
-                        <span
-                            class="text-lg font-bold text-success-600 dark:text-success-400">{{ number_format($criteriaAnalysis['max_ipk'] ?? 0, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-danger-50 dark:bg-danger-900/10 rounded-lg">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">IPK Terendah</span>
-                        <span
-                            class="text-lg font-bold text-danger-600 dark:text-danger-400">{{ number_format($criteriaAnalysis['min_ipk'] ?? 0, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-warning-50 dark:bg-warning-900/10 rounded-lg">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Avg Penghasilan Ortu</span>
-                        <span class="text-lg font-bold text-warning-600 dark:text-warning-400">Rp
-                            {{ number_format($criteriaAnalysis['avg_penghasilan'] ?? 0, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-purple-50 dark:bg-purple-900/10 rounded-lg">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Avg Tanggungan</span>
-                        <span
-                            class="text-lg font-bold text-purple-600 dark:text-purple-400">{{ number_format($criteriaAnalysis['avg_tanggungan'] ?? 0, 1) }}
-                            orang</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    {{-- ================= INFO ================= --}}
+    <x-filament::card>
+        <p class="font-semibold mb-1">Informasi Laporan</p>
+        <p class="text-sm text-gray-600">
+            Dashboard ini menyajikan hasil akhir seleksi beasiswa berdasarkan perhitungan sistem
+            pendukung keputusan. Data digunakan sebagai dasar rekomendasi pimpinan.
+        </p>
+    </x-filament::card>
 
-    {{-- Prodi Distribution --}}
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Distribusi Program Studi</h2>
-        </div>
-        <div class="p-6">
-            <div class="space-y-3">
-                @foreach ($prodiAnalysis as $item)
-                    @php
-                        $maxTotal = max(array_column($prodiAnalysis, 'total'));
-                        $percentage = $maxTotal > 0 ? ($item['total'] / $maxTotal) * 100 : 0;
-                    @endphp
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <span
-                                class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ $item['prodi'] }}</span>
-                            <span class="text-sm font-bold text-primary-600 dark:text-primary-400">{{ $item['total'] }}
-                                peserta</span>
-                        </div>
-                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
-                            <div class="bg-primary-600 dark:bg-primary-500 h-3 rounded-full transition-all"
-                                style="width: {{ $percentage }}%"></div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-
-    {{-- Info --}}
-    <div class="mt-6 bg-primary-50 dark:bg-primary-900/20 border-l-4 border-primary-500 p-4 rounded-lg">
-        <div class="flex items-start gap-3">
-            <x-filament::icon icon="heroicon-o-information-circle"
-                class="w-5 h-5 text-primary-500 mt-0.5 flex-shrink-0" />
-            <div class="text-sm text-primary-800 dark:text-primary-200">
-                <p class="font-semibold mb-1">Informasi Laporan</p>
-                <p>Laporan ini menampilkan ringkasan data seleksi beasiswa. Gunakan tombol Export di atas untuk
-                    mengunduh laporan lengkap dalam format PDF atau Excel.</p>
-            </div>
-        </div>
-    </div>
 </x-filament-panels::page>

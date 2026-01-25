@@ -1,119 +1,85 @@
 <?php
 
-namespace App\Models;
+namespace App\Filament\Pimpinan\Pages;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Casts\Attribute;
+use Filament\Pages\Page;
+use App\Models\ProfileMatchingResult;
+use App\Models\Participant;
+use App\Models\Scholarship;
 
-class Participant extends Model
+class RankingBeasiswa extends Page
 {
-    use HasFactory;
+    protected static ?string $navigationIcon = 'heroicon-o-trophy';
 
-    protected $fillable = [
-        'user_id',
-        'nim',
-        'nama_lengkap',
-        'tempat_lahir',
-        'tanggal_lahir',
-        'jenis_kelamin',
-        'agama',
-        'no_hp',
-        'alamat_lengkap',
-        'kota',
-        'provinsi',
-        'kode_pos',
-        'foto_profil',
-        'prodi',
-        'angkatan',
-        'status',
-        'verified_at',
-        'verified_by',
-    ];
+    protected static string $view = 'filament.pimpinan.pages.ranking-beasiswa';
 
-    protected $casts = [
-        'tanggal_lahir' => 'date',
-        'verified_at' => 'datetime',
-    ];
+    protected static ?string $navigationLabel = 'Ranking Beasiswa';
 
-    /**
-     * Get IPK dari tabel participant_criteria_scores
-     */
-    protected function ipk(): Attribute
+    protected static ?string $title = 'Ranking Beasiswa';
+
+    protected static ?int $navigationSort = 2;
+
+    public $selectedScholarship = null;
+
+    public function mount()
     {
-        return Attribute::make(
-            get: function () {
-                // Ambil IPK dari participant_criteria_scores
-                $scholarship = $this->scholarships()->first();
-
-                if (!$scholarship) {
-                    return 0;
-                }
-
-                $criteriaScore = \DB::table('participant_criteria_scores')
-                    ->where('participant_scholarship_id', $scholarship->pivot->id)
-                    ->first();
-
-                return $criteriaScore ? (float) $criteriaScore->ipk : 0;
-            }
-        );
+        // Set default scholarship jika ada
+        $this->selectedScholarship = Scholarship::first()?->id;
     }
 
-    /**
-     * Cek apakah data peserta sudah lengkap
-     */
-    public function isComplete(): bool
+    public function getViewData(): array
     {
-        $totalCriteria = \App\Models\Criteria::count();
+        return [
+            'scholarships' => $this->getScholarships(),
+            'rankings' => $this->getRankings(),
+            'statistics' => $this->getStatistics(),
+        ];
+    }
 
-        if ($totalCriteria === 0) {
-            return false;
+    protected function getScholarships()
+    {
+        return Scholarship::orderBy('created_at', 'desc')->get();
+    }
+
+    protected function getRankings()
+    {
+        $query = ProfileMatchingResult::with(['participant'])
+            ->orderBy('rank', 'asc');
+
+        // Filter berdasarkan scholarship jika dipilih
+        if ($this->selectedScholarship) {
+            $query->whereHas('participant.scholarships', function ($q) {
+                $q->where('scholarships.id', $this->selectedScholarship);
+            });
         }
 
-        $filledScores = \App\Models\ParticipantScore::where('participant_id', $this->id)
-            ->whereNotNull('value')
-            ->count();
-
-        return $filledScores >= $totalCriteria;
+        return $query->get()->map(function ($result) {
+            return [
+                'rank' => $result->rank,
+                'nim' => $result->participant->nim,
+                'nama' => $result->participant->nama_lengkap,
+                'prodi' => $result->participant->prodi,
+                'ipk' => $result->participant->ipk ?? 0,
+                'final_score' => round($result->final_score ?? 0, 4),
+                'status' => $result->participant->status,
+            ];
+        })->toArray();
     }
 
-    /**
-     * Relationship ke ParticipantScore
-     */
-    public function scores()
+    protected function getStatistics()
     {
-        return $this->hasMany(ParticipantScore::class);
+        $rankings = $this->getRankings();
+
+        return [
+            'total_peserta' => count($rankings),
+            'avg_score' => count($rankings) > 0 ? round(array_sum(array_column($rankings, 'final_score')) / count($rankings), 4) : 0,
+            'highest_score' => count($rankings) > 0 ? max(array_column($rankings, 'final_score')) : 0,
+            'lowest_score' => count($rankings) > 0 ? min(array_column($rankings, 'final_score')) : 0,
+        ];
     }
 
-    /**
-     * Relationship ke ProfileMatchingResult
-     */
-    public function profileMatchingResult()
+    public function filterByScholarship($scholarshipId)
     {
-        return $this->hasOne(ProfileMatchingResult::class);
-    }
-
-    /**
-     * Relationship ke Scholarship (many-to-many)
-     */
-    public function scholarships()
-    {
-        return $this->belongsToMany(Scholarship::class, 'participant_scholarships');
-    }
-
-    /**
-     * Relationship ke User
-     */
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Relationship ke verifier (staf yang verify)
-     */
-    public function verifier()
-    {
-        return $this->belongsTo(User::class, 'verified_by');
+        $this->selectedScholarship = $scholarshipId;
     }
 }

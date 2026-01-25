@@ -79,13 +79,13 @@
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Aksi Cepat</h2>
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            <a href="{{ route('filament.pimpinan.pages.ranking-beasiswa') }}"
+            {{-- <a href="{{ route('filament.pimpinan.pages.ranking-beasiswa') }}"
                 class="flex flex-col items-center p-4 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-warning-500 hover:bg-warning-50 dark:hover:bg-warning-900/10 transition-all group">
                 <div class="bg-warning-500 p-3 rounded-lg mb-3 group-hover:scale-110 transition-transform">
                     <x-filament::icon icon="heroicon-o-trophy" class="w-6 h-6 text-white" />
                 </div>
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-300 text-center">Lihat Ranking</span>
-            </a>
+            </a> --}}
 
             <a href="{{ route('filament.pimpinan.pages.laporan-beasiswa') }}"
                 class="flex flex-col items-center p-4 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all group">
